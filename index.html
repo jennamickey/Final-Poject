@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Story Generator</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #ece9e6, #ffffff);
+      color: #333;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      height: 100vh;
+      margin: 0;
+      padding: 20px;
+    }
+    h1 {
+      margin-top: 30px;
+      color: #444;
+    }
+    form {
+      background: #fff;
+      padding: 20px;
+      border-radius: 15px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      max-width: 500px;
+      width: 100%;
+      margin-top: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+    label {
+      margin-bottom: 5px;
+      font-weight: 600;
+    }
+    textarea {
+      resize: none;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 1em;
+      margin-bottom: 15px;
+    }
+    button {
+      background: #0078d7;
+      color: white;
+      border: none;
+      padding: 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1em;
+      transition: 0.2s ease-in-out;
+    }
+    button:hover {
+      background: #005fa3;
+    }
+    .story-output {
+      margin-top: 30px;
+      max-width: 600px;
+      background: #f8f8f8;
+      border-radius: 10px;
+      padding: 20px;
+      box-shadow: 0 1px 6px rgba(0,0,0,0.1);
+      white-space: pre-wrap;
+    }
+    .loading {
+      color: #0078d7;
+      font-style: italic;
+    }
+  </style>
+</head>
+<body>
+  <h1>Story Generator</h1>
+  <form id="storyForm">
+    <label for="prompt">Enter your story idea:</label>
+    <textarea id="prompt" rows="4" placeholder="e.g., A dragon who wants to be a chef..." required></textarea>
+    <button type="submit">Generate Story</button>
+  </form>
+
+  <div id="output" class="story-output"></div>
+
+  <script>
+    const form = document.getElementById('storyForm');
+    const output = document.getElementById('output');
+
+    // Replace with your n8n webhook URL
+    const WEBHOOK_URL = "http://localhost:5678/webhook-test/37e7a384-7f8f-42fd-bc84-bcfdd6ab24df";
+
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const prompt = document.getElementById('prompt').value.trim();
+      if (!prompt) return;
+
+      output.innerHTML = '<p class="loading">Generating your story...</p>';
+
+      try {
+        const response = await fetch(WEBHOOK_URL, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ prompt })
+        });
+
+        if (!response.ok) throw new Error("Network response was not ok");
+
+        const data = await response.json();
+        const story = data.story || JSON.stringify(data, null, 2);
+
+        output.textContent = story;
+      } catch (error) {
+        console.error(error);
+        output.innerHTML = '<p style="color:red;">Error generating story. Check console or webhook setup.</p>';
+      }
+    });
+  </script>
+</body>
+</html>
